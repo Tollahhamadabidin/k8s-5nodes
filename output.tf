@@ -12,7 +12,7 @@ output "vm_details" {
 output "kubespray_inventory" {
   value = <<-EOT
 [all]
-master  ansible_host=${google_compute_instance.vms["master"].network_interface[0].access_config[0].nat_ip} ip=${google_compute_instance.vms["master"].network_interface[0].network_ip} etcd_member_name=etcd1
+master  ansible_host=${google_compute_instance.vms["master"].network_interface[0].access_config[0].nat_ip} ip=${google_compute_instance.vms["master"].network_interface[0].network_ip} etcd_member_name=etcd1 ansible_ssh_common_args='-o StrictHostKeyChecking=no'
 worker1 ansible_host=${google_compute_instance.vms["worker1"].network_interface[0].network_ip} ip=${google_compute_instance.vms["worker1"].network_interface[0].network_ip}
 worker2 ansible_host=${google_compute_instance.vms["worker2"].network_interface[0].network_ip} ip=${google_compute_instance.vms["worker2"].network_interface[0].network_ip}
 worker3 ansible_host=${google_compute_instance.vms["worker3"].network_interface[0].network_ip} ip=${google_compute_instance.vms["worker3"].network_interface[0].network_ip}
@@ -21,7 +21,7 @@ worker4 ansible_host=${google_compute_instance.vms["worker4"].network_interface[
 [all:vars]
 ansible_user=${var.ssh_user}
 ansible_ssh_private_key_file=~/.ssh/id_ed25519
-ansible_ssh_common_args='-o ProxyJump=${var.ssh_user}@${google_compute_instance.vms["master"].network_interface[0].access_config[0].nat_ip} -o StrictHostKeyChecking=no'
+ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ControlMaster=auto -o ControlPath=/tmp/ansible-ssh-%h-%p-%r -o ControlPersist=60s -W %h:%p ${var.ssh_user}@${google_compute_instance.vms["master"].network_interface[0].access_config[0].nat_ip}"'
 
 [kube_control_plane]
 master
