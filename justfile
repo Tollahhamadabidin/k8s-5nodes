@@ -32,8 +32,13 @@ up:
 # Check Kubernetes node status on master
 status:
     #!/usr/bin/env bash
+    set -euo pipefail
+    if ! terraform -chdir="{{tf_dir}}" state list 2>/dev/null | grep -q "google_compute_instance"; then
+        echo "Cluster is currently DOWN (no active GCP VMs). Run 'just up' to deploy."
+        exit 0
+    fi
     MASTER_IP=$(awk '/^master /{split($2,a,"="); print a[2]}' "{{inventory_dir}}/inventory.ini")
-    ssh -o StrictHostKeyChecking=no -i "{{ssh_key}}" "bidin@$MASTER_IP" "sudo kubectl get nodes -o wide"
+    ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 -i "{{ssh_key}}" "bidin@$MASTER_IP" "sudo kubectl get nodes -o wide"
 
 # Destroy all GCP VMs and networking resources
 down:
